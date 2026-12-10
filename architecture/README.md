@@ -14,6 +14,32 @@ and two physical endpoints.
 
 ## 2. Architecture Diagram
 
+```mermaid
+graph TD
+    subgraph MAC["iMac - macOS"]
+        MA[Wazuh Agent]
+        subgraph VB["Oracle VirtualBox"]
+            subgraph UB["Ubuntu Server"]
+                WM[Wazuh Manager]
+                FB[Filebeat]
+                WI[Wazuh Indexer]
+                WD[Wazuh Dashboard]
+                WAF[SafeLine WAF]
+                DV[DVWA]
+                WM --> FB
+                FB --> WI
+                WI --> WD
+                WAF --> DV
+            end
+            KL[Kali Linux]
+        end
+    end
+    WIN[Windows Laptop - Wazuh Agent]
+    MA --> WM
+    WIN --> WM
+    KL -.-> WAF
+```
+
 
 ## 3. Component Roles
 
