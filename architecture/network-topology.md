@@ -23,6 +23,48 @@ for public documentation.
 
 ## 3. Network Diagram
 
+```mermaid
+
+flowchart TD
+
+    R["Router - Default Gateway"]
+
+    LAN["Home LAN - 192.168.100.0/24"]
+
+    R --- LAN
+
+    LAN --- UB["Ubuntu Server - enp0s3"]
+
+    LAN --- KL["Kali Linux - eth0"]
+
+    subgraph SERVER["Ubuntu Server"]
+
+        UB
+
+        WM["Wazuh Stack"]
+
+        DV["DVWA"]
+
+        SL["SafeLine WAF"]
+
+        SN["SafeLine Docker Network"]
+
+        DN["Default Docker Bridge - DOWN"]
+
+        UB --- WM
+
+        UB --- DV
+
+        UB --- SL
+
+        SL --- SN
+
+        UB --- DN
+
+    end
+
+```
+
 
 
 ## 4. Docker Networking
