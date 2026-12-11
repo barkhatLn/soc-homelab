@@ -1,18 +1,22 @@
 # Lab Architecture
 
-## 1. Infrastructure Overview
+![VirtualBox](https://img.shields.io/badge/VirtualBox-Architecture-183A61)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04_LTS-E95420)
 
-The SOC home lab consists of two virtual machines
-and two physical endpoints.
+> SOC Home Lab · Blue Team · Deployment & Validation
+
+## 01 — Infrastructure Overview
+
+The SOC home lab consists of two virtual machines and two physical endpoints.
 
 | System | Role |
 |---|---|
 | iMac 2020, 40 GB RAM | Virtualization host and monitored endpoint |
-| Ubuntu Server 25.04 | Central security monitoring and web application server |
+| Ubuntu Server 24.04.3 LTS | Central security monitoring and web application server |
 | Kali Linux | Security testing machine |
 | Windows laptop, 8 GB RAM | Monitored endpoint |
 
-## 2. Architecture Diagram
+## 02 — Architecture Diagram
 
 ```mermaid
 graph TD
@@ -38,10 +42,18 @@ graph TD
     MA --> WM
     WIN --> WM
     KL -.-> WAF
+    classDef attack fill:#FDE8E7,stroke:#CF222E,color:#842029
+    classDef secure fill:#DAFBE1,stroke:#238636,color:#116329
+    classDef app fill:#FFF1D6,stroke:#BF8700,color:#633C01
+    classDef management fill:#DDF4FF,stroke:#0969DA,color:#0550AE
+    class KL attack
+    class WAF secure
+    class DV app
+    class MAC,MA,VB,UB,WM,FB,WI,WD,WIN management
 ```
 
 
-## 3. Component Roles
+## 03 — Component Roles
 
 - **Wazuh Manager:** security event analysis and alert generation.
 - **Wazuh Indexer:** security event storage and indexing.
@@ -52,24 +64,29 @@ graph TD
 - **DVWA:** intentionally vulnerable web application.
 - **Kali Linux:** controlled security testing.
 
-## 4. Network Configuration
+## 04 — Network Configuration
 
 - Hypervisor: Oracle VirtualBox
-- Current network mode: Bridged Adapter
-- Network isolation: planned
+- Current network mode: internal lab network plus bridged Ubuntu management interface
+- Network isolation: targeted restrictions implemented and selected TCP tests verified
 
-## 5. Current Limitations
+## 05 — Current Limitations
 
-- Lab network isolation is not yet implemented.
+- Full infrastructure isolation remains unverified; services share one Ubuntu VM.
 - Sysmon is not yet installed.
 - End-to-end security telemetry requires validation.
 - WAF event integration with Wazuh requires validation.
 
-## 6. Planned Improvements
+## 06 — Planned Improvements
 
-- [ ] Implement isolated lab networking
+- [x] Implement isolated lab networking (selected TCP tests verified)
 - [ ] Install Sysmon on Windows
 - [ ] Validate endpoint telemetry
 - [ ] Integrate WAF logs with Wazuh
 - [ ] Validate security detection capabilities
 
+---
+
+**Skills demonstrated:** Virtualization · Security architecture · Telemetry design
+
+**Project:** SOC Home Lab · **Category:** Blue Team
