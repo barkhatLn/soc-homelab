@@ -1,19 +1,19 @@
 # SafeLine WAF Deployment
 
-## 1. Overview
+![SafeLine](https://img.shields.io/badge/SafeLine-9.4.7-238636)
+![Docker](https://img.shields.io/badge/Docker-29.10.1-2496ED)
 
-SafeLine Web Application Firewall (WAF)
-is deployed on the Ubuntu Server VM
-to provide a protection layer for DVWA.
+> SOC Home Lab · Blue Team · Deployment & Validation
 
-The deployment is containerized using Docker
-and Docker Compose.
+## 01 — Overview
 
-The purpose of this component is to evaluate
-web application protection, attack detection,
-request filtering and security event logging.
+SafeLine Web Application Firewall (WAF) is deployed on the Ubuntu Server VM to provide a protection layer for DVWA.
 
-## 2. Deployment Configuration
+The deployment is containerized using Docker and Docker Compose.
+
+The purpose of this component is to evaluate web application protection, attack detection, request filtering and security event logging.
+
+## 02 — Deployment Configuration
 
 | Parameter | Value |
 |---|---|
@@ -27,22 +27,21 @@ request filtering and security event logging.
 | Management Port | 9443 |
 | Docker Compose Version | 5.8.1 |
 
-## 3. Container Infrastructure
+## 03 — Container Infrastructure
 
 | Container | Image Version | Status |
 |---|---|---|
-| safeline-luigi | 9.4.7 | Running |
-| safeline-chaos | 9.4.7 | Running |
-| safeline-mgt | 9.4.7 | Running / Healthy |
-| safeline-pg | 15.18 | Running / Healthy |
-| safeline-detector | 9.4.7 | Running / Healthy |
-| safeline-fvm | 9.4.7 | Running |
-| safeline-tengine | 9.4.7 | Running |
+| safeline-luigi | 9.4.7 | 🟢 Running |
+| safeline-chaos | 9.4.7 | 🟢 Running |
+| safeline-mgt | 9.4.7 | 🟢 Running / Healthy |
+| safeline-pg | 15.18 | 🟢 Running / Healthy |
+| safeline-detector | 9.4.7 | 🟢 Running / Healthy |
+| safeline-fvm | 9.4.7 | 🟢 Running |
+| safeline-tengine | 9.4.7 | 🟢 Running |
 
-All seven containers were running
-at the time of verification.
+All seven containers were running at the time of verification.
 
-## 4. Docker Networking
+## 04 — Docker Networking
 
 | Parameter | Value |
 |---|---|
@@ -52,42 +51,34 @@ at the time of verification.
 | Subnet | 192.168.0.0/24 |
 | Gateway | 192.168.0.1 |
 
-The deployment includes a dedicated
-Docker bridge network for container
-communication.
+The deployment includes a dedicated Docker bridge network for container communication.
 
-## 5. Management Interface
+## 05 — Management Interface
 
-The SafeLine management container
-publishes the following port:
+The SafeLine management container publishes the following port:
 
 | Host Port | Container Port |
 |---|---|
 | 9443 | 1443 |
 
-The management interface is bound
-to all host IPv4 and IPv6 addresses.
+The management interface is bound to all host IPv4 and IPv6 addresses.
 
-Management access restrictions
-require further validation.
+Management port 9443 was filtered from Kali in the December 11 tests.
 
-## 6. Installation Directory
+## 06 — Installation Directory
 
-The following files and directories
-were identified:
+The following files and directories were identified:
 
 - docker-compose.yaml
 - .env
 - logs/
 - resources/
 
-The installation directory is owned
-by root and has restricted permissions.
+The installation directory is owned by root and has restricted permissions.
 
-Sensitive configuration files are
-excluded from public documentation.
+Sensitive configuration files are excluded from public documentation.
 
-## 7. Protected Application Configuration
+## 07 — Protected Application Configuration
 
 | Parameter | Value |
 |---|---|
@@ -100,8 +91,7 @@ excluded from public documentation.
 | Upstream Status | Available |
 | Backend Web Server | Apache |
 
-The upstream IP address has been anonymized
-for public documentation.
+The upstream IP address has been anonymized for public documentation.
 
 ### Request Flow
 
@@ -114,49 +104,50 @@ graph TD
     D --> E[MySQL]
     B --> F[WAF Security Events]
     F -.-> G[Wazuh SIEM]
+    classDef attack fill:#FDE8E7,stroke:#CF222E,color:#842029
+    classDef secure fill:#DAFBE1,stroke:#238636,color:#116329
+    classDef app fill:#FFF1D6,stroke:#BF8700,color:#633C01
+    classDef management fill:#DDF4FF,stroke:#0969DA,color:#0550AE
+    class A attack
+    class B,F secure
+    class C,D,E app
+    class G management
 ```
 
-SafeLine is configured as a reverse proxy
-with HTTP and HTTPS listeners.
+SafeLine is configured as a reverse proxy with HTTP and HTTPS listeners.
 
-Incoming requests are forwarded to
-the Apache backend on TCP port 8080.
+Incoming requests are forwarded to the Apache backend on TCP port 8080.
 
 ### TLS Configuration
 
 HTTPS is configured on port 8443.
 
-Communication between SafeLine and
-the Apache backend uses HTTP.
+Communication between SafeLine and the Apache backend uses HTTP.
 
-Certificate validation and TLS testing
-are pending.
+Certificate validation and TLS testing are pending.
 
 ### Logging
 
-The management interface provides
-access to the following sections:
+The management interface provides access to the following sections:
 
 - Attack Events
 - Access Logs
 - Error Logs
 
-Log collection and integration with
-Wazuh SIEM require further validation.
+Log collection and integration with Wazuh SIEM require further validation.
 
 ### Potential Security Finding
 
-Apache listens on TCP port 8080
-on all interfaces.
+Apache listens on TCP port 8080 on all interfaces.
 
-This configuration may allow clients
-to access DVWA directly without
-passing through SafeLine.
+This configuration may allow clients to access DVWA directly without passing through SafeLine.
 
-Backend accessibility testing and
-access restrictions are pending.
+Backend port 8080 was filtered from Kali in the December 11 tests.
 
-## 8. Verification Commands
+## 08 — Verification Commands
+
+<details>
+<summary>View commands</summary>
 
 ```bash
 docker --version
@@ -170,19 +161,20 @@ sudo docker network inspect safeline-ce
 sudo ls -la /data/safeline
 ```
 
-## 9. Security Observations
+</details>
+
+## 09 — Security Observations
 
 - SafeLine uses a dedicated Docker network.
 - The management interface is published
   on all host addresses.
 - Apache listens on TCP port 8080.
-- Potential direct backend access requires
-  validation.
+- Direct backend access from Kali was restricted; other paths remain unverified.
 - Sensitive environment variables and
   credentials must not be published.
-- Network isolation is planned.
+- Targeted network restrictions are implemented.
 
-## 10. Validation Checklist
+## 10 — Validation Checklist
 
 - [x] Docker installed
 - [x] Docker Compose version verified
@@ -196,13 +188,21 @@ sudo ls -la /data/safeline
 - [x] Reverse proxy configuration inspected
 - [x] Upstream availability indicated
 - [x] HTTPS listener identified
-- [ ] Reverse proxy routing validated
+- [x] Reverse proxy routing validated (HTTP / selected Kali path)
 - [ ] TLS certificate validated
 - [ ] WAF protection mode verified
-- [ ] Direct backend access tested
-- [ ] Direct backend access restricted
+- [x] Direct backend access tested (HTTP / selected Kali path)
+- [x] Direct backend access restricted (HTTP / selected Kali path)
 - [ ] WAF attack detection tested
 - [ ] WAF log integration with Wazuh validated
 
 Last verified: 2026-12-10.
 
+> [!NOTE]
+> December 11 validation: HTTP via SafeLine returned `302 Found` with `Location: login.php`; direct TCP 8080 was filtered from Kali. See [network isolation](../architecture/network-isolation.md). HTTPS and malicious request detection are not yet validated.
+
+---
+
+**Skills demonstrated:** Container networking · Reverse proxy configuration · WAF validation
+
+**Project:** SOC Home Lab · **Category:** Blue Team
