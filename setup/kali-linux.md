@@ -1,16 +1,17 @@
 # Kali Linux Security Testing Environment
 
-## 1. Overview
+![Kali](https://img.shields.io/badge/Kali-2026.3-557C94)
+![Nmap](https://img.shields.io/badge/Nmap-7.991-4682B4)
 
-Kali Linux is deployed as a dedicated
-virtual machine for controlled security
-testing within the SOC home lab.
+> SOC Home Lab · Blue Team · Deployment & Validation
 
-Its primary purpose is to generate security
-events and evaluate the detection capabilities
-of Wazuh SIEM and SafeLine WAF.
+## 01 — Overview
 
-## 2. System Configuration
+Kali Linux is deployed as a dedicated virtual machine for controlled security testing within the SOC home lab.
+
+Its primary purpose is to generate security events and evaluate the detection capabilities of Wazuh SIEM and SafeLine WAF.
+
+## 02 — System Configuration
 
 | Parameter | Value |
 |---|---|
@@ -26,7 +27,7 @@ of Wazuh SIEM and SafeLine WAF.
 | Used Disk Space | 18 GB |
 | Available Disk Space | 54 GB |
 
-## 3. Network Configuration
+## 03 — Baseline Network Configuration
 
 | Parameter | Value |
 |---|---|
@@ -37,20 +38,18 @@ of Wazuh SIEM and SafeLine WAF.
 | Address Assignment | DHCP |
 | Target Hostname | dvwa.test |
 
-IP addresses have been anonymized
-for public documentation.
+IP addresses have been anonymized for public documentation.
 
-## 4. Security Testing Tools
+## 04 — Security Testing Tools
 
 | Tool | Version | Purpose |
 |---|---|---|
 | Nmap | 7.991 | Network discovery and service enumeration |
 | SQLMap | 1.10.11 stable | SQL injection testing |
 
-Tool availability and versions were verified
-using the command-line interface.
+Tool availability and versions were verified using the command-line interface.
 
-## 5. Planned Testing Workflow
+## 05 — Planned Testing Workflow
 
 ```mermaid
 graph TD
@@ -60,12 +59,22 @@ graph TD
     C -.-> E[Planned WAF Log Integration]
     E -.-> F[Wazuh SIEM]
     F --> G[Security Event Investigation]
+    classDef attack fill:#FDE8E7,stroke:#CF222E,color:#842029
+    classDef secure fill:#DAFBE1,stroke:#238636,color:#116329
+    classDef app fill:#FFF1D6,stroke:#BF8700,color:#633C01
+    classDef management fill:#DDF4FF,stroke:#0969DA,color:#0550AE
+    class A,B attack
+    class C,E secure
+    class D app
+    class F,G management
 ```
 
-The diagram represents the intended
-testing and monitoring workflow.
+The diagram represents the intended testing and monitoring workflow.
 
-## 6. Verification Commands
+## 06 — Verification Commands
+
+<details>
+<summary>View commands</summary>
 
 ```bash
 cat /etc/os-release
@@ -77,23 +86,19 @@ nmap --version
 sqlmap --version
 ```
 
-## 7. Troubleshooting
+</details>
 
-During system verification, the virtual
-machine displayed a black screen while
-remaining in the Running state.
+## 07 — Troubleshooting
 
-Access was restored through a virtual
-text console using Ctrl+Alt+F2.
+During system verification, the virtual machine displayed a black screen while remaining in the Running state.
 
-Successful command execution confirmed
-that the operating system remained
-operational.
+Access was restored through a virtual text console using Ctrl+Alt+F2.
 
-The root cause of the graphical issue
-has not yet been confirmed.
+Successful command execution confirmed that the operating system remained operational.
 
-## 8. Validation Checklist
+The root cause of the graphical issue has not yet been confirmed.
+
+## 08 — Validation Checklist
 
 - [x] Kali Linux deployed
 - [x] Operating system version verified
@@ -102,17 +107,25 @@ has not yet been confirmed.
 - [x] Nmap availability verified
 - [x] SQLMap availability verified
 - [x] Text console access verified
-- [ ] Graphical interface issue resolved
-- [ ] Network isolation implemented
+- [x] Graphical interface available again (root cause unconfirmed)
+- [x] Network isolation implemented (selected TCP tests verified)
 - [ ] Controlled security testing performed
 - [ ] Security events correlated with SIEM alerts
 
-## 9. Security Boundaries
+## 09 — Security Boundaries
 
-Security testing is restricted to authorized
-laboratory systems.
+Security testing is restricted to authorized laboratory systems.
 
-Attack simulations will be performed after
-appropriate network isolation is implemented.
+Controlled attack simulations remain pending. Selected network restrictions have been verified.
 
 Last verified: 2026-12-10.
+
+## 10 — Current Network Update
+
+Kali now uses the internal laboratory network. The Ubuntu lab target is `10.10.10.10`. The baseline address and gateway above are historical; current Kali address and hostname mapping require confirmation. See [network isolation](../architecture/network-isolation.md).
+
+---
+
+**Skills demonstrated:** Linux diagnostics · Tool verification · Network validation
+
+**Project:** SOC Home Lab · **Category:** Blue Team
