@@ -1,16 +1,18 @@
 # DVWA Deployment
 
-## 1. Overview
+![DVWA](https://img.shields.io/badge/DVWA-Lab_only-BF8700)
+![Apache](https://img.shields.io/badge/Apache-2.4.58-D22128)
+![MySQL](https://img.shields.io/badge/MySQL-Database-4479A1)
 
-Damn Vulnerable Web Application (DVWA)
-is deployed as an intentionally vulnerable
-web application within the SOC home lab.
+> SOC Home Lab · Blue Team · Deployment & Validation
 
-Its purpose is to generate controlled
-web security events and evaluate WAF
-protection and SIEM detection capabilities.
+## 01 — Overview
 
-## 2. Technology Stack
+Damn Vulnerable Web Application (DVWA) is deployed as an intentionally vulnerable web application within the SOC home lab.
+
+Its purpose is to generate controlled web security events and evaluate WAF protection and SIEM detection capabilities.
+
+## 02 — Technology Stack
 
 | Component | Technology |
 |---|---|
@@ -21,9 +23,9 @@ protection and SIEM detection capabilities.
 | WAF | SafeLine |
 | Application | DVWA |
 | Operating System | Ubuntu Server 24.04.3 LTS |
-| MySQL Service Status | Active |
+| MySQL Service Status | 🟢 Active |
 
-## 3. Application Configuration
+## 03 — Application Configuration
 
 | Parameter | Value |
 |---|---|
@@ -37,7 +39,7 @@ protection and SIEM detection capabilities.
 | Git Commit | 502ac15 |
 | Commit Date | 2026-11-17 |
 
-## 4. Intended Application Data Flow
+## 04 — Intended Application Data Flow
 
 ```mermaid
 graph TD
@@ -45,17 +47,25 @@ graph TD
     B --> C[Apache TCP 8080]
     C --> D[DVWA PHP Application]
     D --> E[MySQL TCP 3306]
+    classDef attack fill:#FDE8E7,stroke:#CF222E,color:#842029
+    classDef secure fill:#DAFBE1,stroke:#238636,color:#116329
+    classDef app fill:#FFF1D6,stroke:#BF8700,color:#633C01
+    classDef management fill:#DDF4FF,stroke:#0969DA,color:#0550AE
+    class A attack
+    class B secure
+    class C,D,E app
 ```
 
-The diagram represents the intended
-protected application workflow.
+The diagram represents the intended protected application workflow.
 
-WAF routing and backend access restrictions
-require further validation.
+HTTP reverse proxy routing and selected backend restrictions were verified on December 11, 2026. HTTPS and attack detection remain pending.
 
-## 5. Service Verification
+## 05 — Service Verification
 
 Commands:
+
+<details>
+<summary>View commands</summary>
 
 ```bash
 apache2 -v
@@ -66,53 +76,50 @@ sudo ss -tlnp
 ls -la /var/www/html
 ```
 
-Apache was confirmed active.
-MySQL listening sockets were observed
-on the loopback interface.
+</details>
 
-## 6. Security Observations
+Apache was confirmed active. MySQL listening sockets were observed on the loopback interface.
+
+## 06 — Security Observations
 
 ### Database Network Binding
 
-MySQL listens on the loopback interface,
-limiting direct remote database access.
+MySQL listens on the loopback interface, limiting direct remote database access.
 
 ### Potential WAF Bypass
 
-Apache listens on TCP port 8080
-on all interfaces.
+Apache listens on TCP port 8080 on all interfaces.
 
-Direct backend accessibility must be
-tested to determine whether requests
-can bypass the WAF.
+Direct backend access from Kali was restricted in the December 11 tests. Other paths require validation.
 
 ### Network Segmentation
 
-The current bridged network configuration
-requires additional isolation before
-controlled attack simulations.
+Targeted network segmentation was implemented on December 11. Full isolation remains unverified.
 
-## 7. Troubleshooting
+## 07 — Troubleshooting
 
 ### Git Repository Ownership
 
 **Issue:**
 
-Git returned a "detected dubious ownership"
-error when repository metadata was requested.
+Git returned a "detected dubious ownership" error when repository metadata was requested.
 
 **Root Cause:**
 
-The DVWA repository is owned by www-data,
-while the Git command was executed as root.
+The DVWA repository is owned by www-data, while the Git command was executed as root.
 
 **Resolution:**
 
 Executed the command as the repository owner:
 
+<details>
+<summary>View commands</summary>
+
 ```bash
 sudo -u www-data git -C /var/www/html/DVWA log -1 --format="%h %ad %s" --date=short
 ```
+
+</details>
 
 **Result:**
 
@@ -125,7 +132,7 @@ sudo -u www-data git -C /var/www/html/DVWA log -1 --format="%h %ad %s" --date=sh
 **Status:** Resolved.
 
 
-## 8. Validation Checklist
+## 08 — Validation Checklist
 
 - [x] DVWA deployed
 - [x] Apache version verified
@@ -135,9 +142,18 @@ sudo -u www-data git -C /var/www/html/DVWA log -1 --format="%h %ad %s" --date=sh
 - [x] Listening ports inspected
 - [x] Database network binding inspected
 - [x] DVWA Git revision verified
-- [ ] WAF routing validated
-- [ ] Direct backend access restricted
+- [x] WAF routing validated (HTTP / selected Kali path)
+- [x] Direct backend access restricted (HTTP / selected Kali path)
 - [ ] Apache log integration with Wazuh verified
 - [ ] Controlled attack simulations performed
 
 Last verified: 2026-12-10.
+
+> [!NOTE]
+> December 11 validation: HTTP via SafeLine returned `302 Found` with `Location: login.php`; direct TCP 8080 was filtered from Kali. See [network isolation](../architecture/network-isolation.md). HTTPS and malicious request detection are not yet validated.
+
+---
+
+**Skills demonstrated:** Web stack verification · Database binding · Git ownership troubleshooting
+
+**Project:** SOC Home Lab · **Category:** Blue Team
