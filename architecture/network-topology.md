@@ -1,14 +1,17 @@
 # Network Topology
 
-## 1. Network Overview
+![Network](https://img.shields.io/badge/Network-Segmentation-0969DA)
+![Netfilter](https://img.shields.io/badge/Netfilter-Firewall-238636)
 
-The laboratory currently uses VirtualBox
-Bridged Networking. Both virtual machines
-are connected to the same local network.
+> SOC Home Lab · Blue Team · Deployment & Validation
 
-IPv4 addresses are assigned via DHCP.
+## 01 — Network Overview
 
-## 2. IP Addressing
+The initial laboratory used VirtualBox Bridged Networking. Both virtual machines were connected to the same local network.
+
+IPv4 addresses were assigned via DHCP in the initial configuration.
+
+## 02 — Baseline IP Addressing
 
 | System | Interface | IPv4 Address |
 |---|---|---|
@@ -18,10 +21,9 @@ IPv4 addresses are assigned via DHCP.
 | Docker Bridge | docker0 | 172.17.0.1/16 |
 | SafeLine | safeline-ce | 192.168.0.1/24 |
 
-Home LAN addresses have been anonymized
-for public documentation.
+Home LAN addresses have been anonymized for public documentation.
 
-## 3. Network Diagram
+## 03 — Baseline Network Diagram
 
 ```mermaid
 
@@ -62,45 +64,58 @@ flowchart TD
         UB --- DN
 
     end
-
+    classDef attack fill:#FDE8E7,stroke:#CF222E,color:#842029
+    classDef secure fill:#DAFBE1,stroke:#238636,color:#116329
+    classDef app fill:#FFF1D6,stroke:#BF8700,color:#633C01
+    classDef management fill:#DDF4FF,stroke:#0969DA,color:#0550AE
+    class KL attack
+    class SL,SN secure
+    class DV app
+    class R,LAN,UB,SERVER,WM,DN management
 ```
 
 
 
-## 4. Docker Networking
+## 04 — Docker Networking
 
-SafeLine uses a dedicated Docker bridge
-network named safeline-ce.
+SafeLine uses a dedicated Docker bridge network named safeline-ce.
 
 - Network: 192.168.0.0/24
 - Bridge address: 192.168.0.1
 - Interface status: UP
 
-The default Docker bridge is also present
-but was inactive during inspection.
+The default Docker bridge is also present but was inactive during inspection.
 
-## 5. Local Name Resolution
+## 05 — Local Name Resolution
 
-The /etc/hosts file on Kali Linux contains
-a local hostname mapping for DVWA.
+The /etc/hosts file on Kali Linux contains a local hostname mapping for DVWA.
 
 Hostname: dvwa.test
 
 Verification command:
 
+<details>
+<summary>View commands</summary>
+
 ```bash
 getent hosts dvwa.test
 ```
 
-## 6. Network Verification
+</details>
 
-The following Linux commands were used
-to inspect network interfaces and routing:
+## 06 — Network Verification
+
+The following Linux commands were used to inspect network interfaces and routing:
+
+<details>
+<summary>View commands</summary>
 
 ```bash
 ip -br addr
 ip route
 ```
+
+</details>
 
 The results confirmed:
 
@@ -110,11 +125,9 @@ The results confirmed:
 - Default gateway configuration
 - Docker network interfaces on Ubuntu
 
-## 7. Security Considerations
+## 07 — Security Considerations
 
-The current bridged configuration does
-not isolate the laboratory from the
-physical home network.
+The initial bridged configuration did not isolate the laboratory from the physical home network.
 
 Potential risks include:
 
@@ -122,12 +135,46 @@ Potential risks include:
 - Unintended access to laboratory services
 - Insufficient network segmentation
 
-## 8. Network Isolation Roadmap
+## 08 — Network Isolation Roadmap
 
-- [ ] Design isolated lab network
-- [ ] Configure VirtualBox network adapters
-- [ ] Restrict access to vulnerable services
+- [x] Design isolated lab network
+- [x] Configure VirtualBox network adapters
+- [x] Restrict access to vulnerable services
 - [ ] Verify Wazuh agent connectivity
-- [ ] Verify WAF functionality
+- [x] Verify WAF functionality (HTTP only)
 - [ ] Validate network isolation
-- [ ] Update network documentation
+- [x] Update network documentation
+
+## 09 — Current Network · December 11, 2026
+
+| Interface | Zone | Address / role |
+| --- | --- | --- |
+| `enp0s3` | Management | Physical LAN |
+| `enp0s8` | Laboratory | `10.10.10.10` |
+| `eth0` (Kali) | Laboratory | Internal network |
+
+```mermaid
+flowchart TD
+    K[Kali] --> N[Internal lab network]
+    N --> F[Ubuntu firewall]
+    F --> W[SafeLine 8081 / 8443]
+    W --> A[DVWA 8080]
+    F -. Blocked .-> A
+    F -. Blocked .-> S[Wazuh management]
+    M[Physical LAN] --> S
+    classDef attack fill:#FDE8E7,stroke:#CF222E,color:#842029
+    classDef secure fill:#DAFBE1,stroke:#238636,color:#116329
+    classDef management fill:#DDF4FF,stroke:#0969DA,color:#0550AE
+    class K attack
+    class F,W secure
+    class M,S management
+```
+
+> [!NOTE]
+> The earlier IP table and diagram are retained as a historical baseline. Current Kali IP and hostname mapping require confirmation. See [hardening results](network-isolation.md).
+
+---
+
+**Skills demonstrated:** IP addressing · Docker networking · Network segmentation
+
+**Project:** SOC Home Lab · **Category:** Blue Team
